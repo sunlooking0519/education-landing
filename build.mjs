@@ -1,8 +1,12 @@
-import { writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
 import { site, programs, cases, posts, faq } from "./data/content.mjs";
 
 const out = new URL("./docs/", import.meta.url);
 const write = (file, content) => writeFileSync(new URL(file, out), content);
+const styles = readFileSync(new URL("styles.css", out));
+const styleName = `site-${createHash("sha256").update(styles).digest("hex").slice(0, 12)}.css`;
+write(styleName, styles);
 const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 })[char]);
@@ -20,7 +24,7 @@ function layout({ title, description, path, body, home = false, privateDraft = f
 <title>${escape(title)}</title><meta name="description" content="${escape(description)}"><link rel="canonical" href="${canonical}">
 ${privateDraft ? '<meta name="robots" content="noindex">' : ""}
 <meta property="og:type" content="website"><meta property="og:site_name" content="${site.brand}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${site.url}assets/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="모두의 AI 교육노트">
-<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="${styleName}">
 ${home ? '<script type="application/ld+json">'+ JSON.stringify({"@context":"https://schema.org","@type":"WebSite",name:site.brand,url:site.url,sameAs:[site.blog,site.instagram]})+'</script>' : ""}
 <script src="navigation.js" defer></script>${home ? '<script src="config.js" defer></script><script src="inquiry.js" defer></script>' : ""}
 </head><body><a class="skip" href="#content">본문으로 이동</a>

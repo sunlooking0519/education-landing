@@ -20,6 +20,23 @@ try {
     await page.setViewportSize({ width, height: 950 });
     await page.goto(asset("index.html").href);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    const layout = await page.evaluate(() => {
+      const style = (selector) => getComputedStyle(document.querySelector(selector));
+      return {
+        stylesheet: document.querySelector('link[rel="stylesheet"]').getAttribute("href"),
+        heroColumns: style(".hero-inner").gridTemplateColumns.split(" ").length,
+        programs: style(".program-grid").display,
+        blog: style(".post-grid").display,
+        form: style(".field-grid").display,
+        menu: style(".menu-toggle").display,
+      };
+    });
+    assert.match(layout.stylesheet, /^site-[0-9a-f]{12}\.css$/);
+    assert.equal(layout.heroColumns, width <= 780 ? 1 : 2);
+    assert.equal(layout.programs, "grid");
+    assert.equal(layout.blog, "grid");
+    assert.equal(layout.form, "grid");
+    assert.equal(layout.menu, width <= 780 ? "block" : "none");
     assert(await page.locator(".submit").isDisabled());
   }
   for (const path of ["index","cases","privacy","program-kids","program-gaat","program-career","program-university","program-teachers","program-senior"]) {
