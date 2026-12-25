@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sunlooking0519.github.io/education-landing/sitemap.xml

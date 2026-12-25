@@ -1,0 +1,94 @@
+import { createRequire } from "node:module";
+import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.EDUCATION_PLAYWRIGHT || "playwright");
+const browser = await chromium.launch({ executablePath: process.env.EDUCATION_CHROME });
+const asset = (path) => new URL("./docs/" + path, import.meta.url);
+const page = await browser.newPage();
+const errors = [];
+page.on("pageerror", (error) => errors.push(error.message));
+try {
+  for (const [name, width, height] of [["share",1200,630],["logo",242,60],["mark",60,60]]) {
+    await page.setViewportSize({width, height});
+    await page.goto(asset("assets/" + name + ".svg").href);
+    await page.screenshot({path:fileURLToPath(asset("assets/" + name + ".png")), omitBackground: true});
+  }
+
+  for (const width of [360, 375, 390, 430, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 950 });
+    await page.goto(asset("index.html").href);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    assert(await page.locator(".submit").isDisabled());
+  }
+  for (const path of ["index","cases","privacy","program-kids","program-gaat","program-career","program-university","program-teachers","program-senior"]) {
+    await page.goto(asset(path + ".html").href);
+    assert.equal(await page.locator("h1").count(), 1, path);
+    assert.deepEqual(await page.locator("img").evaluateAll(async (images) => {
+      return (await Promise.all(images.map(async (image) => {
+        image.loading = "eager";
+        try { await image.decode(); return null; } catch { return image.getAttribute("src"); }
+      }))).filter(Boolean);
+    }), [], path);
+    assert.deepEqual(await page.locator("a[href]").evaluateAll(async (anchors) => {
+      const failures = [];
+      for (const anchor of anchors) {
+        const url = new URL(anchor.href);
+        if (url.protocol === "file:" && url.pathname === location.pathname && url.hash &&
+            !document.getElementById(decodeURIComponent(url.hash.slice(1)))) failures.push(anchor.href);
+      }
+      return failures;
+    }), [], path);
+  }
+  for (const id of ["gaat", "career", "university"]) {
+    await page.goto(asset("cases.html#" + id).href);
+    assert.equal(await page.locator("#" + id).count(), 1);
+  }
+  await page.setViewportSize({width: 390, height: 844});
+  await page.goto(asset("index.html?inquiry=gaat#inquiry").href);
+  assert(await page.locator('[name=program][value=gaat]').isChecked());
+  const toggle = page.locator(".menu-toggle");
+  await toggle.click();
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+  await page.keyboard.press("Escape");
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+  await page.goto(asset("index.html").href);
+  await page.screenshot({path:process.env.EDUCATION_MOBILE_SCREENSHOT || "preview-mobile.png"});
+  await page.setViewportSize({width:1440,height:1000});
+  await page.screenshot({path:process.env.EDUCATION_DESKTOP_SCREENSHOT || "preview-desktop.png"});
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "educationInquiry", {
+      set: () => {},
+      get: () => ({ enabled: true, consentVersion: "test-v1", endpoint: "https://edge.example", publishableKey: "test" }),
+    });
+    window.inquiryAttempts = [];
+    window.fetch = async (_url, options) => {
+      window.inquiryAttempts.push(JSON.parse(options.body));
+      return window.inquiryAttempts.length === 1 ? new Response(null, { status: 503 }) : Response.json({ receipt_id: "TEST" });
+    };
+  });
+  await page.goto(asset("index.html?program=gaat&utM_source=ignored#inquiry").href);
+  await page.locator('[name=kind]').selectOption("organization");
+  assert(await page.locator('[name=organization]').evaluate((field) => field.required));
+  await page.locator('[name=organization]').fill("테스트 학교");
+  await page.locator('[name=name]').fill("테스트");
+  await page.locator('[name=phone]').fill("010-0000-0000");
+  await page.locator('[name=audience]').selectOption("중·고등");
+  await page.locator('[name=consent]').check();
+  await page.locator(".submit").click();
+  await page.locator("#form-status").filter({hasText:"접수 여부"}).waitFor();
+  assert.match(await page.locator("#form-status").innerText(), /접수 여부/);
+  assert.equal(await page.locator('[name=name]').inputValue(), "테스트");
+  await page.locator(".submit").click();
+  await page.locator("#form-status").filter({hasText:"접수되었습니다"}).waitFor();
+  assert.match(await page.locator("#form-status").innerText(), /접수되었습니다/);
+  const [first, second] = await page.evaluate(() => window.inquiryAttempts);
+  assert.deepEqual(first, second);
+  assert.deepEqual(first.programs, ["gaat"]);
+  assert.equal(await page.locator('[name=name]').inputValue(), "");
+  assert.deepEqual(errors, []);
+  console.log("9 pages, 8 viewport widths, images, menu, case anchors, inquiry retry and confirmation passed");
+} finally {
+  await browser.close();
+}

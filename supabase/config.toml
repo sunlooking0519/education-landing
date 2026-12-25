@@ -1,0 +1,4 @@
+project_id = "education-landing-renewal"
+
+[functions.education-inquiry]
+verify_jwt = false
