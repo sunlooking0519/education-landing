@@ -1,0 +1,8 @@
+여기어때 잘난체 (yg-jalnan.woff)
+저작권자  (주)위드이노베이션 (현 여기어때컴퍼니)
+공식 안내  https://www.goodchoice.kr/font
+웹폰트 출처  @noonnu/yg-jalnan 0.1.0
+https://noonnu.cc/font_page/115
+
+이 사이트는 여기어때 잘난체를 변경 없이 웹폰트로 사용합니다.
+글꼴 파일 자체의 유료 판매 및 임의 수정은 금지됩니다.

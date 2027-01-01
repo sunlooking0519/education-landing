@@ -1,4 +1,17 @@
-:root{--navy:#0C163F;--blue:#0452E8;--sky:#79bbd8;--pale:#eef6fa;--ivory:#FEF7E7;--paper:#fff;--ink:#374151;--muted:#5b6b7f;--gold:#FDB919;--line:#e3e9ef;font-family:Pretendard,SUIT,"Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.65}
+@font-face {
+  font-family: "SUIT";
+  src: url("assets/fonts/SUIT-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Jalnan";
+  src: url("assets/fonts/yg-jalnan.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+body{word-break:keep-all;overflow-wrap:anywhere}
+:root{--navy:#0C163F;--blue:#0452E8;--sky:#79bbd8;--pale:#eef6fa;--ivory:#FEF7E7;--paper:#fff;--ink:#374151;--muted:#5b6b7f;--gold:#FDB919;--line:#e3e9ef;font-family:SUIT,"Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.65}
 *,*::before,*::after{box-sizing:border-box}
 body,h1,h2,h3,p,figure{margin:0}
 img{display:block;max-width:100%;height:auto}
@@ -13,7 +26,7 @@ button,summary{cursor:pointer}
 .skip{position:absolute;z-index:5;left:12px;top:12px;padding:8px 12px;background:white;transform:translateY(-200%)}
 .skip:focus{transform:none}
 .sr-only,.trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-h1,h2,h3{color:var(--navy);line-height:1.23;letter-spacing:-.045em;word-break:keep-all}
+h1,h2,h3{font-family:Jalnan,SUIT,sans-serif;font-weight:700;color:var(--navy);line-height:1.23;letter-spacing:-.045em;word-break:keep-all}
 h1{font-size:clamp(37px,4.1vw,64px)}
 h2{font-size:clamp(27px,3vw,43px)}
 h3{font-size:clamp(19px,2vw,25px)}
@@ -136,7 +149,7 @@ form input[type=checkbox]{accent-color:var(--blue)}
 .field img:first-child{grid-column:1/-1;object-position:50% 56%}
 .field span{grid-column:1/-1;display:flex;justify-content:space-between;font-size:.85rem;font-weight:650;margin-top:5px;color:var(--navy)}
 .field b{color:var(--blue);white-space:nowrap}
-.hero h1{font-size:clamp(30px,3.8vw,51px)}
+.hero h1{font-size:clamp(29px,3.75vw,48px)}
 .hero h1 em{background:linear-gradient(transparent 83%,#ffdf8d 83%,#ffdf8d 96%,transparent 96%)}
 .hero .actions{gap:10px}
 .hero .actions .text-link{padding:10px 4px;font-size:.92rem}
