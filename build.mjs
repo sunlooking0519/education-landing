@@ -84,7 +84,7 @@ const home = `
 <figure class="field"><a href="cases.html#gaat">
 ${photo({image:"lesson-6.webp",size:[1220,687],alt:"교실 앞에서 발표하는 상지여중 학생과 모둠 친구들"},true)}
 ${photo({image:"lesson-1.webp",size:[1220,687],alt:"교과 탐구 질문을 설명하는 강사"},true)}
-${photo({image:"lesson-2.webp",size:[1220,687],alt:"토양의 생성 과정을 발표하는 모습"},true)}
+${photo({image:"hero-sangji-presentation.webp",size:[1200,676],alt:"상지여중 2학년 GAAT 수업에서 학생이 과학 탐구 결과를 발표하는 모습"},true)}
 <span>원주 상지여자중학교 · 교과 탐구 수업 <b>사례 보기 ↗</b></span></a></figure></div></section>
 <section id="programs" class="section"><span id="results" class="anchor" aria-hidden="true"></span><div class="shell"><p class="eyebrow">교육 프로그램</p><h2>어떤 교육을 찾고 계신가요?</h2><p class="section-intro">배우는 사람과 수업 목표에 맞춰 과정을 살펴보세요.</p><div class="program-grid">${programs.map(p=>`<a class="program-card" href="program-${p.id}.html"><div class="course-photo">${photo({...p.cover,alt:""})}<span>${p.audience}</span></div><h3>${p.title}</h3><p>${p.summary}</p><span class="card-link">과정 자세히 보기 <span aria-hidden="true">→</span></span></a>`).join("")}</div></div></section>
 ${courseDeck}
