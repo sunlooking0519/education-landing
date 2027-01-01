@@ -11,6 +11,9 @@ const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 })[char]);
 const blog = (id) => `${site.blog}/${id}`;
+const brandAssets = "assets/brand/";
+const logo = `<img src="${brandAssets}02_Logo.svg" width="1920" height="420" alt="${site.brand}">`;
+const share = readFileSync(new URL(`${brandAssets}06_Share.png`, out));
 const inquiry = (program) => `index.html?program=${program}#inquiry`;
 const photo = ({ image, alt = "", size }, eager = false) => image
   ? `<img src="assets/${image}" width="${size[0]}" height="${size[1]}" alt="${escape(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>`
@@ -23,14 +26,14 @@ function layout({ title, description, path, body, home = false, privateDraft = f
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escape(title)}</title><meta name="description" content="${escape(description)}"><link rel="canonical" href="${canonical}">
 ${privateDraft ? '<meta name="robots" content="noindex">' : ""}
-<meta property="og:type" content="website"><meta property="og:site_name" content="${site.brand}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${site.url}assets/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="모두의 AI 교육노트">
-<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="${styleName}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="${site.brand}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${site.url}${brandAssets}06_Share.png"><meta property="og:image:width" content="${share.readUInt32BE(16)}"><meta property="og:image:height" content="${share.readUInt32BE(20)}"><meta property="og:image:alt" content="${site.brand}">
+<link rel="icon" href="${brandAssets}03_Mo.png" type="image/png" sizes="512x512"><link rel="stylesheet" href="${styleName}">
 ${home ? '<script type="application/ld+json">'+ JSON.stringify({"@context":"https://schema.org","@type":"WebSite",name:site.brand,url:site.url,sameAs:[site.blog,site.instagram]})+'</script>' : ""}
 <script src="navigation.js" defer></script>${home ? '<script src="config.js" defer></script><script src="inquiry.js" defer></script>' : ""}
 </head><body><a class="skip" href="#content">본문으로 이동</a>
-<header class="site-header"><div class="shell header-inner"><a class="brand" href="index.html" aria-label="${site.brand} 홈"><img src="assets/logo.svg" width="242" height="60" alt="${site.brand}"></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation">메뉴</button><nav id="navigation" aria-label="주 메뉴">${nav}</nav></div></header>
+<header class="site-header"><div class="shell header-inner"><a class="brand" href="index.html" aria-label="${site.brand} 홈">${logo}</a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation">메뉴</button><nav id="navigation" aria-label="주 메뉴">${nav}</nav></div></header>
 <main id="content">${body}</main>
-<footer class="footer"><div class="shell footer-inner"><div><a href="index.html"><img src="assets/logo.svg" width="242" height="60" alt="${site.brand}"></a><p>AI·디지털 교육 기획 및 운영</p></div><nav aria-label="하단 메뉴"><a href="tel:01096460519">${site.phone}</a><a href="${site.blog}">네이버 블로그</a><a href="${site.instagram}">인스타그램</a><a href="privacy.html">개인정보 처리 안내</a></nav></div></footer>
+<footer class="footer"><div class="shell footer-inner"><div><a href="index.html">${logo}</a><p>AI·디지털 교육 기획 및 운영</p></div><nav aria-label="하단 메뉴"><a href="tel:01096460519">${site.phone}</a><a href="${site.blog}">네이버 블로그</a><a href="${site.instagram}">인스타그램</a><a href="privacy.html">개인정보 처리 안내</a></nav></div></footer>
 <div class="mobile-actions"><a href="tel:01096460519">전화 상담</a><a class="primary" href="index.html#inquiry">교육 문의하기</a></div>
 </body></html>`;
 }

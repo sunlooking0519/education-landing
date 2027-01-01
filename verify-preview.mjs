@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
+import { access, readFile } from "node:fs/promises";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.EDUCATION_PLAYWRIGHT || "playwright");
@@ -29,6 +30,13 @@ try {
         blog: style(".post-grid").display,
         form: style(".field-grid").display,
         menu: style(".menu-toggle").display,
+        logoFits: (() => {
+          const img = document.querySelector(".brand img");
+          const logo = img.getBoundingClientRect();
+          const next = document.querySelector(innerWidth <= 780 ? ".menu-toggle" : "#navigation").getBoundingClientRect();
+          return img.naturalWidth === 1920 && img.naturalHeight === 420 &&
+            Math.abs(logo.height - logo.width * 420 / 1920) < 1 && logo.right <= next.left;
+        })(),
       };
     });
     assert.match(layout.stylesheet, /^site-[0-9a-f]{12}\.css$/);
@@ -37,11 +45,24 @@ try {
     assert.equal(layout.blog, "grid");
     assert.equal(layout.form, "grid");
     assert.equal(layout.menu, width <= 780 ? "block" : "none");
+    assert(layout.logoFits, `Logo overlaps menu at ${width}px`);
     assert(await page.locator(".submit").isDisabled());
   }
   for (const path of ["index","cases","privacy","program-kids","program-gaat","program-career","program-university","program-teachers","program-senior"]) {
     await page.goto(asset(path + ".html").href);
     assert.equal(await page.locator("h1").count(), 1, path);
+    assert.equal(await page.locator('img[alt="모두의 AI 교육노트"][src="assets/brand/02_Logo.svg"]').count(), 2);
+    const og = await page.locator('meta[property="og:image"]').getAttribute("content");
+    assert.equal(og, "https://sunlooking0519.github.io/education-landing/assets/brand/06_Share.png");
+    const ogBytes = await readFile(asset("assets/brand/06_Share.png"));
+    for (const [dimension, offset] of [["width",16],["height",20]]) {
+      assert.equal(+(await page.locator(`meta[property="og:image:${dimension}"]`).getAttribute("content")), ogBytes.readUInt32BE(offset));
+    }
+    const icon = await page.locator('link[rel="icon"]').getAttribute("href");
+    assert.equal(icon, "assets/brand/03_Mo.png");
+    await access(asset(icon));
+    const internal = await page.locator('a[href]').evaluateAll((links) => [...new Set(links.map((a) => new URL(a.href)).filter((url) => url.protocol === "file:").map((url) => url.pathname))]);
+    for (const pathname of internal) await access(new URL(`file://${pathname}`));
     assert.deepEqual(await page.locator("img").evaluateAll(async (images) => {
       return (await Promise.all(images.map(async (image) => {
         image.loading = "eager";
