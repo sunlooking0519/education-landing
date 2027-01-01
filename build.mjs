@@ -19,7 +19,6 @@ const inquiry = (program) => `index.html?program=${program}#inquiry`;
 const photo = ({ image, alt = "", size }, eager = false) => image
   ? `<img src="assets/${image}" width="${size[0]}" height="${size[1]}" alt="${escape(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>`
   : "";
-const nav = `<a href="index.html#programs">교육 프로그램</a><a href="index.html#cases">교육 현장 사례</a><a href="index.html#about">교육 소개</a><a href="${site.blog}">블로그</a><a class="button primary nav-inquiry" href="index.html#inquiry">교육 문의</a>`;
 
 function layout({ title, description, path, body, home = false, privateDraft = false }) {
   const canonical = new URL(path, site.url).href;
@@ -30,7 +29,7 @@ ${privateDraft ? '<meta name="robots" content="noindex">' : ""}
 <meta property="og:type" content="website"><meta property="og:site_name" content="${site.brand}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${site.url}${brandAssets}06_Share.png"><meta property="og:image:width" content="${share.readUInt32BE(16)}"><meta property="og:image:height" content="${share.readUInt32BE(20)}"><meta property="og:image:alt" content="${site.brand}">
 <link rel="icon" href="${brandAssets}03_Mo.png" type="image/png" sizes="512x512"><link rel="stylesheet" href="${styleName}">${home || path.startsWith("process-") ? '<link rel="stylesheet" href="process.css">' : ""}
 ${home ? '<script type="application/ld+json">'+ JSON.stringify({"@context":"https://schema.org","@type":"WebSite",name:site.brand,url:site.url,sameAs:[site.blog,site.instagram]})+'</script>' : ""}
-<script src="navigation.js" defer></script>${home ? '<script src="config.js" defer></script><script src="inquiry.js" defer></script>' : ""}
+<script src="navigation.js?v=2" defer></script>${home ? '<script src="config.js" defer></script><script src="inquiry.js" defer></script>' : ""}
 </head><body><a class="skip" href="#content">본문으로 이동</a>
 <header class="site-header"><div class="shell header-inner"><a class="brand" href="index.html" aria-label="${site.brand} 홈">${logo}</a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation">메뉴</button><nav id="navigation" aria-label="주 메뉴">${nav}</nav></div></header>
 <main id="content">${body}</main>
@@ -111,6 +110,41 @@ const steps = [
     link: "cases.html", action: "교육 현장 사례 보기"
   }
 ].map((step, i) => ({ ...step, path: `process-${i + 1}.html` }));
+
+function navGroup(id, title, href, links) {
+  const contact = id === "contact";
+  return `<div class="nav-group${contact ? " nav-contact" : ""}">
+    <a href="${href}"${contact ? ' class="button primary nav-inquiry"' : ""}>${title}</a>
+    <button type="button" class="nav-toggle" aria-label="${title} 하위 메뉴" aria-expanded="false" aria-controls="sub-${id}"></button>
+    <ul class="nav-panel" id="sub-${id}" hidden>
+      ${links.map(([url, label]) => `<li><a href="${escape(url)}">${escape(label)}</a></li>`).join("")}
+    </ul>
+  </div>`;
+}
+
+const nav = [
+  navGroup("programs", "교육 프로그램", "index.html#programs", [
+    ["index.html#curriculum", "교육과정 살펴보기"],
+    ...programs.map(p => [`program-${p.id}.html`, p.title])
+  ]),
+  navGroup("cases", "교육 현장 사례", "index.html#cases", [
+    ["cases.html", "전체 사례 보기"],
+    ...cases.map(c => [`cases.html#${c.id}`, c.title])
+  ]),
+  navGroup("about", "교육 소개", "index.html#about", [
+    ["index.html#process", "교육 진행 절차"],
+    ...steps.map((step, i) => [step.path, `${i + 1}단계 · ${step.title}`])
+  ]),
+  navGroup("blog", "블로그", site.blog, [
+    ["index.html#blog", "함께 읽는 AI 교육노트"],
+    ...posts.map(p => [blog(p.id), p.title])
+  ]),
+  navGroup("contact", "교육 문의", "index.html#inquiry", [
+    ["index.html#inquiry", "교육 문의하기"],
+    ["index.html#faq", "자주 묻는 질문"],
+    ["privacy.html", "개인정보 처리 안내"]
+  ])
+].join("");
 
 for (const [i, step] of steps.entries()) {
   const next = steps[i + 1];

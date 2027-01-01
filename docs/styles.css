@@ -212,3 +212,43 @@ form input[type=checkbox]{accent-color:var(--blue)}
 .inquiry-photos{display:grid;gap:14px;margin-top:20px}
 .inquiry-photos .section-photo{margin-top:0}
 @media(max-width:780px){.section-photo,.inquiry-photos{margin-top:14px}.section-photo img{aspect-ratio:2/1}.inquiry-photos .section-photo img{max-height:210px}}
+
+/* Shared header navigation */
+.site-header { position: relative; z-index: 20 }
+.nav-group { position: relative; display: flex; align-items: center }
+.nav-group > a { display: flex; align-items: center; min-height: 44px; white-space: nowrap }
+.nav-toggle {
+  display: grid; place-items: center; width: 30px; height: 44px;
+  border: 0; background: transparent; color: var(--navy); border-radius: 8px;
+}
+.nav-toggle::after {
+  content: ""; width: 6px; height: 6px; margin-top: -3px;
+  border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.nav-toggle[aria-expanded=true]::after { transform: rotate(225deg); margin-top: 4px }
+.nav-toggle:hover,.nav-toggle[aria-expanded=true] { color: var(--blue); background: var(--pale) }
+.nav-contact .nav-inquiry { border-radius: 8px 0 0 8px; padding-right: 10px }
+.nav-contact .nav-toggle { color: white; background: var(--blue); border-radius: 0 8px 8px 0; border-left: 1px solid #ffffff55 }
+.nav-contact .nav-toggle:hover,.nav-contact .nav-toggle[aria-expanded=true] { background: var(--navy) }
+.nav-panel {
+  position: absolute; top: 100%; left: -10px; width: 282px;
+  margin: 0; padding: 7px; list-style: none; background: white;
+  border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px #0c163f1c;
+  max-height: calc(100dvh - 100px); overflow-y: auto;
+}
+.nav-group:nth-last-child(-n+3) .nav-panel { left: auto; right: 0 }
+.nav-panel a { display: block; padding: 10px 12px; border-radius: 8px; line-height: 1.5 }
+.nav-panel a:is(:hover,:focus-visible) { color: var(--blue); background: var(--pale) }
+@media (min-width:781px) and (max-width:1040px) {
+  .header-inner nav { gap: 5px; font-size: .84rem }
+  .brand img { width: 190px }
+  .nav-toggle { width: 26px }
+  .nav-contact .nav-inquiry { font-size: .84rem; padding-inline: 9px }
+}
+@media (max-width:780px) {
+  .header-inner nav { gap: 6px }
+  .nav-group { flex-wrap: wrap }
+  .nav-group > a { flex: 1 }
+  .nav-toggle { width: 44px }
+  .nav-panel { position: static; width: 100%; box-shadow: none; background: #f6f9ff; max-height: none }
+}
