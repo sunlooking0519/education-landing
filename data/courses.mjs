@@ -1,7 +1,7 @@
 export const courses = [
   {
     label: "GAAT", id: "gaat", title: "교과서 속 질문을 탐구보고서로",
-    photo: ["lesson-2.webp",1220,687,"상지여중 학생의 토양 생성 과정 발표"],
+    photo: ["hero-sangji-presentation.webp",1200,676,"상지여중 2학년 학생의 과학 탐구 발표"],
     items: [
       ["교과 탐구","‘흙은 어떻게 만들어질까?’처럼 수업에서 출발한 질문을 구체화합니다."],
       ["자료 검증","AI 답변을 교과서와 공개 자료에 대조하고 근거를 기록합니다."],
