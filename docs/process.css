@@ -1,0 +1,60 @@
+#process { scroll-margin-top: 100px }
+.process {
+  position: relative;
+  isolation: isolate;
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  gap: 0;
+}
+.process::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 29px 10% auto;
+  height: 2px;
+  background: #c7dcf9;
+}
+.process li { padding: 0 }
+.process a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 10px 5px;
+  color: var(--navy);
+  font-weight: 700;
+  word-break: keep-all;
+  border-radius: 12px;
+}
+.step-number {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  color: white;
+  background: var(--blue);
+}
+.step-cursor {
+  position: absolute;
+  z-index: 1;
+  inset: -6px;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  pointer-events: none;
+  opacity: 0;
+}
+.process a:is(:hover,:focus-visible) { color: var(--blue); text-decoration: underline }
+.process a:is(:hover,:focus-visible) .step-number { background: var(--navy) }
+.step-checks { list-style: none; padding: 0; margin: 20px 0 32px; max-width: 760px }
+.step-checks li { padding: 16px 0; border-bottom: 1px solid var(--line) }
+.step-checks li::before { content: "✓"; color: var(--blue); margin-right: 12px }
+.step-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 22px }
+@media (max-width: 780px) {
+  .process a { flex-direction: row; text-align: left; padding-inline: 0 }
+  .process::before { inset: 30px auto 30px 19px; width: 2px; height: auto }
+}
