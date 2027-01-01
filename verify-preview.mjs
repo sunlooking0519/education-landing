@@ -98,7 +98,10 @@ try {
   await page.addInitScript(() => {
     Object.defineProperty(window, "educationInquiry", {
       set: () => {},
-      get: () => ({ enabled: true, consentVersion: "test-v1", endpoint: "https://edge.example", publishableKey: "test" }),
+      get: () => {
+        document.getElementById("inquiry-form").dataset.consentVersion = "test-v1";
+        return { enabled: true, consentVersion: "test-v1", endpoint: "https://edge.example", publishableKey: "test" };
+      },
     });
     window.inquiryAttempts = [];
     window.fetch = async (_url, options) => {
@@ -106,14 +109,32 @@ try {
       return window.inquiryAttempts.length === 1 ? new Response(null, { status: 503 }) : Response.json({ receipt_id: "TEST" });
     };
   });
+  for (const id of ["kids", "gaat", "career", "university", "teachers", "senior"]) {
+    await page.goto(asset(`program-${id}.html`).href);
+    await page.locator(`main a[href="index.html?program=${id}#inquiry"]`).first().click();
+    assert(await page.locator(`[name=program][value=${id}]`).isChecked());
+  }
   await page.goto(asset("index.html?program=gaat&utM_source=ignored#inquiry").href);
   await page.locator('[name=kind]').selectOption("organization");
   assert(await page.locator('[name=organization]').evaluate((field) => field.required));
-  await page.locator('[name=organization]').fill("테스트 학교");
+  await page.locator('[name=kind]').selectOption("individual");
+  assert(!(await page.locator('[name=organization]').evaluate((field) => field.required)));
   await page.locator('[name=name]').fill("테스트");
-  await page.locator('[name=phone]').fill("010-0000-0000");
+  await page.locator('[name=phone]').fill("123-invalid");
   await page.locator('[name=audience]').selectOption("중·고등");
+  assert(!(await page.locator('[name=consent]').isChecked()));
+  await page.locator(".submit").click();
+  assert.equal(await page.evaluate(() => window.inquiryAttempts.length), 0);
   await page.locator('[name=consent]').check();
+  await page.locator(".submit").click();
+  assert.equal(await page.evaluate(() => window.inquiryAttempts.length), 0);
+  await page.locator('[name=phone]').fill("010-0000-0000");
+  await page.locator('[name=program][value=career]').check();
+  assert(await page.locator('[name=program][value=gaat]').isChecked());
+  await page.locator('[name=program][value=undecided]').check();
+  assert.equal(await page.locator('[name=program]:checked').count(), 1);
+  await page.locator('[name=program][value=gaat]').check();
+  assert(!(await page.locator('[name=program][value=undecided]').isChecked()));
   await page.locator(".submit").click();
   await page.locator("#form-status").filter({hasText:"접수 여부"}).waitFor();
   assert.match(await page.locator("#form-status").innerText(), /접수 여부/);
@@ -121,6 +142,7 @@ try {
   await page.locator(".submit").click();
   await page.locator("#form-status").filter({hasText:"접수되었습니다"}).waitFor();
   assert.match(await page.locator("#form-status").innerText(), /접수되었습니다/);
+  assert.match(await page.locator("#form-status").innerText(), /접수번호 TEST/);
   const [first, second] = await page.evaluate(() => window.inquiryAttempts);
   assert.deepEqual(first, second);
   assert.deepEqual(first.programs, ["gaat"]);

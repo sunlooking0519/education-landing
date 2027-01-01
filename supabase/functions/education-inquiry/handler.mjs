@@ -83,29 +83,37 @@ export function createHandler(env, fetcher = fetch) {
     const mailKey = env("RESEND_API_KEY");
     const from = env("INQUIRY_NOTIFY_FROM");
     const to = env("INQUIRY_NOTIFY_TO");
-    if (!mailKey || !from || !to) return reply(503);
+    const operatorUrl = env("INQUIRY_OPERATOR_URL");
+    if (!mailKey || !from || !to ||
+        !/^https:\/\/supabase\.com\/dashboard\/project\/[a-z0-9]+\/editor(?:\/[^\s]*)?$/.test(operatorUrl ?? "")) return reply(503);
     const claim = await rpc("claim_education_notifications", {});
     if (!claim.ok) return reply(503);
-    let sent = 0;
-    for (const row of await claim.json()) {
+    const rows = await claim.json();
+    const results = await Promise.all(rows.map(async (row) => {
+      let failure = "delivery_unconfirmed";
       try {
         const mail = await fetcher("https://api.resend.com/emails", {
           method: "POST",
           headers: { Authorization: "Bearer " + mailKey, "Content-Type": "application/json", "Idempotency-Key": "education-inquiry/" + row.id },
-          body: JSON.stringify({ from, to: [to], subject: "새 교육 문의가 접수되었습니다", text: "접수 번호 " + row.id + "\nSupabase의 education_inquiries에서 상세 내용을 확인해 주세요." }),
+          body: JSON.stringify({ from, to: [to], subject: "새 교육 문의가 접수되었습니다", text: "접수 번호 " + row.id + "\n접수 내역 확인 " + operatorUrl + "\neducation_inquiries에서 접수 번호로 검색해 주세요." }),
           signal: AbortSignal.timeout(8000),
         });
-        if (mail.ok) {
-          const result = await database("education_inquiries?id=eq." + row.id + "&notify_attempts=eq." + row.attempt, {
-            method: "PATCH", body: JSON.stringify({ notified_at: new Date().toISOString() }),
-          });
-          if (result.ok) sent += 1;
-        }
+        failure = mail.ok ? null : "provider_rejected";
       } catch {
-        // The database lease expires and the next scheduled invocation retries.
+        // A timeout can occur after the provider accepted the message.
       }
-    }
-    return reply(200, { sent });
+      try {
+        const result = await database("education_inquiries?id=eq." + row.id + "&notify_attempts=eq." + row.attempt + "&notified_at=is.null", {
+          method: "PATCH",
+          body: JSON.stringify({ notification_failure: failure, ...(failure === null ? { notified_at: new Date().toISOString() } : {}) }),
+        });
+        return result.ok && failure === null;
+      } catch {
+        return false;
+      }
+    }));
+    const sent = results.filter(Boolean).length;
+    return reply(200, { sent, pending: results.length - sent });
   }
 
   return async (request) => {

@@ -19,8 +19,8 @@
 
 <section id="inquiry" class="section inquiry-section"><span id="apply" class="anchor" aria-hidden="true"></span><div class="shell contact-layout">
 <div><p class="eyebrow">교육 상담 및 출강 문의</p><h2>우리 학교와 기관에는<br>어떤 수업이 어울릴까요?</h2><p>일정이나 예산이 미정이어도 괜찮습니다. 교육 대상과 원하는 활동을 알려주시면 교육 환경에 맞는 과정을 함께 살펴보겠습니다.</p><a class="button outline" href="tel:01096460519">전화 상담하기 010-9646-0519</a></div>
-<form id="inquiry-form"><p class="form-note" id="form-status" role="status" tabindex="-1">온라인 문의 준비 중입니다. 전화로 상담하실 수 있습니다.</p>
-<fieldset class="form-fields"><legend>교육 상담 및 견적 문의</legend>
+<form id="inquiry-form" method="post" data-consent-version=""><p class="form-note" id="form-status" role="status" tabindex="-1">온라인 문의 준비 중입니다. 전화로 상담하실 수 있습니다.</p>
+<fieldset class="form-fields" disabled><legend>교육 상담 및 견적 문의</legend>
 <div class="field-grid">
 <label>문의 유형 <span>필수</span><select name="kind" required><option value="">선택</option><option value="organization">학교·기관</option><option value="individual">개인</option><option value="other">기타</option></select></label>
 <label id="organization-row">학교·기관명 <span id="organization-required" hidden>필수</span><input name="organization" maxlength="120" autocomplete="organization"></label>
@@ -36,7 +36,8 @@
 <fieldset class="interests"><legend>관심 과정 <span>필수 · 복수 선택</span></legend><div class="choices"><label><input type="checkbox" name="program" value="kids">첫 코딩과 AI 창작</label><label><input type="checkbox" name="program" value="gaat">GAAT 교과연계 탐구</label><label><input type="checkbox" name="program" value="career">미래직업캠프와 메이커</label><label><input type="checkbox" name="program" value="university">생성형 AI 실무와 AICE 대비</label><label><input type="checkbox" name="program" value="teachers">교원 연수와 기관 AI 실무</label><label><input type="checkbox" name="program" value="senior">AI·디지털 생활교육</label><label><input type="checkbox" name="program" value="undecided">상담 후 결정</label></div></fieldset>
 <label>문의 내용<textarea name="message" rows="4" maxlength="2000" placeholder="교육 목적과 희망 활동을 적어주세요"></textarea></label>
 <div class="trap" aria-hidden="true"><label>웹사이트<input name="website" tabindex="-1" autocomplete="off"></label></div>
-<label class="consent"><input name="consent" type="checkbox" required> 개인정보 수집·이용에 동의합니다<span>필수</span></label>
+<label class="consent"><input name="consent" type="checkbox" required aria-describedby="consent-purpose"> 개인정보 수집·이용에 동의합니다<span>필수</span></label>
+<p id="consent-purpose">교육 상담, 출강 일정 협의 및 견적 안내를 위해 개인정보를 수집·이용합니다. 동의하지 않으시면 온라인 접수는 이용할 수 없습니다. 전화 상담은 이용하실 수 있습니다.</p>
 <a class="text-link privacy-link" href="privacy.html" target="_blank" rel="noopener">개인정보 수집·이용 안내 보기 <span class="sr-only">(새 탭)</span></a>
 <button class="button primary submit" type="submit" disabled>교육 상담 신청</button>
 </fieldset></form></div></section></main>

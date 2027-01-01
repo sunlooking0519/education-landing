@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { site, programs, cases, posts, faq } from "./data/content.mjs";
+import { approvedPrivacy, collectionPurpose, requiredItems, optionalItems } from "./data/privacy.mjs";
 
 const out = new URL("./docs/", import.meta.url);
 const write = (file, content) => writeFileSync(new URL(file, out), content);
@@ -14,6 +15,16 @@ const blog = (id) => `${site.blog}/${id}`;
 const brandAssets = "assets/brand/";
 const logo = `<img src="${brandAssets}02_Logo.svg" width="1920" height="420" alt="${site.brand}">`;
 const share = readFileSync(new URL(`${brandAssets}06_Share.png`, out));
+const policyVersion = approvedPrivacy?.version ?? "";
+const privacySections = approvedPrivacy ? [
+  ["개인정보 처리 주체", approvedPrivacy.controller],
+  ["보유 및 파기", approvedPrivacy.retention],
+  ["권리 행사 방법", approvedPrivacy.rights],
+  ["시행일", approvedPrivacy.effectiveDate],
+] : [["운영 전 검토 항목", "처리 주체와 담당 연락처, 보유 기간과 기산일, 파기 방법, 권리 행사와 처리 절차는 운영 시작 전에 확정할 예정입니다."]];
+if (approvedPrivacy && (!policyVersion.trim() || privacySections.some(([, value]) => !value?.trim()))) {
+  throw new Error("Approved privacy notice is incomplete");
+}
 const inquiry = (program) => `index.html?program=${program}#inquiry`;
 const photo = ({ image, alt = "", size }, eager = false) => image
   ? `<img src="assets/${image}" width="${size[0]}" height="${size[1]}" alt="${escape(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>`
@@ -41,8 +52,8 @@ ${home ? '<script type="application/ld+json">'+ JSON.stringify({"@context":"http
 const fields = `
 <section id="inquiry" class="section inquiry-section"><span id="apply" class="anchor" aria-hidden="true"></span><div class="shell contact-layout">
 <div><p class="eyebrow">교육 상담 및 출강 문의</p><h2>우리 학교와 기관에는<br>어떤 수업이 어울릴까요?</h2><p>일정이나 예산이 미정이어도 괜찮습니다. 교육 대상과 원하는 활동을 알려주시면 교육 환경에 맞는 과정을 함께 살펴보겠습니다.</p><a class="button outline" href="tel:01096460519">전화 상담하기 ${site.phone}</a></div>
-<form id="inquiry-form"><p class="form-note" id="form-status" role="status" tabindex="-1">온라인 문의 준비 중입니다. 전화로 상담하실 수 있습니다.</p>
-<fieldset class="form-fields"><legend>교육 상담 및 견적 문의</legend>
+<form id="inquiry-form" method="post" data-consent-version="${escape(policyVersion)}"><p class="form-note" id="form-status" role="status" tabindex="-1">온라인 문의 준비 중입니다. 전화로 상담하실 수 있습니다.</p>
+<fieldset class="form-fields" disabled><legend>교육 상담 및 견적 문의</legend>
 <div class="field-grid">
 <label>문의 유형 <span>필수</span><select name="kind" required><option value="">선택</option><option value="organization">학교·기관</option><option value="individual">개인</option><option value="other">기타</option></select></label>
 <label id="organization-row">학교·기관명 <span id="organization-required" hidden>필수</span><input name="organization" maxlength="120" autocomplete="organization"></label>
@@ -58,7 +69,8 @@ const fields = `
 <fieldset class="interests"><legend>관심 과정 <span>필수 · 복수 선택</span></legend><div class="choices">${[...programs,{id:"undecided",title:"상담 후 결정"}].map(p=>`<label><input type="checkbox" name="program" value="${p.id}">${p.title}</label>`).join("")}</div></fieldset>
 <label>문의 내용<textarea name="message" rows="4" maxlength="2000" placeholder="교육 목적과 희망 활동을 적어주세요"></textarea></label>
 <div class="trap" aria-hidden="true"><label>웹사이트<input name="website" tabindex="-1" autocomplete="off"></label></div>
-<label class="consent"><input name="consent" type="checkbox" required> 개인정보 수집·이용에 동의합니다<span>필수</span></label>
+<label class="consent"><input name="consent" type="checkbox" required aria-describedby="consent-purpose"> 개인정보 수집·이용에 동의합니다<span>필수</span></label>
+<p id="consent-purpose">${escape(collectionPurpose)} 동의하지 않으시면 온라인 접수는 이용할 수 없습니다. 전화 상담은 이용하실 수 있습니다.</p>
 <a class="text-link privacy-link" href="privacy.html" target="_blank" rel="noopener">개인정보 수집·이용 안내 보기 <span class="sr-only">(새 탭)</span></a>
 <button class="button primary submit" type="submit" disabled>교육 상담 신청</button>
 </fieldset></form></div></section>`;
@@ -82,6 +94,6 @@ for (const p of programs) {
   write(path,layout({title:`${p.title}｜${site.brand}`,description:p.summary,path,body}));
 }
 write("cases.html",layout({title:`교육 현장 사례｜${site.brand}`,description:"상지여자중학교 교과 탐구, 초등 진로체험, 우석대학교 생성형 AI 수업 사례를 소개합니다.",path:"cases.html",body:`<section class="section detail-heading"><div class="shell"><a class="text-link" href="index.html#cases">← 첫 화면</a><h1>교육 현장 사례</h1><div class="actions">${cases.map(c=>`<a class="button outline" href="#${c.id}">${c.title}</a>`).join("")}</div></div></section><div class="shell case-list">${cases.map(c=>`<article id="${c.id}" class="case-detail"><div>${photo(c)}</div><div><p class="eyebrow">${c.label}</p><h2>${c.title}</h2><p>${c.summary}</p><p>${c.detail}</p><p><strong>결과물</strong> ${c.output}</p><div class="actions"><a class="button primary" href="${inquiry(c.program)}">우리 학교 교육 문의</a>${c.blog ? `<a class="button outline" href="${blog(c.blog)}">수업 현장 자세히 보기</a>` : ""}</div></div></article>`).join("")}</div>`}));
-write("privacy.html",layout({title:`개인정보 처리 안내｜${site.brand}`,description:"교육 문의 폼의 개인정보 수집 예정 항목을 안내합니다.",path:"privacy.html",privateDraft:true,body:`<section class="section detail-heading"><div class="shell"><h1>개인정보 처리 안내</h1><p>온라인 문의 접수 전 검토 중인 안내입니다.</p></div></section><section class="section"><div class="shell policy"><h2>예정된 수집 목적과 항목</h2><p>교육 상담, 출강 일정 협의와 견적 안내를 위해 담당자명, 연락처, 교육 정보와 동의 기록을 처리할 예정입니다. 이메일, 지역, 예상 인원, 희망 일정, 예산과 상세 문의 내용은 선택 항목입니다.</p><p>실제 개인정보 처리 주체, 보유·파기 기간 및 권리 행사 방법을 확정한 뒤 온라인 접수를 시작합니다. 현재 교육 상담은 <a class="text-link" href="tel:01096460519">${site.phone}</a>로 문의해 주세요.</p></div></section>`}));
+write("privacy.html",layout({title:`개인정보 처리 안내｜${site.brand}`,description:"교육 문의 폼의 개인정보 수집 및 이용 안내입니다.",path:"privacy.html",privateDraft:!approvedPrivacy,body:`<section class="section detail-heading"><div class="shell"><h1>개인정보 처리 안내</h1><p>${approvedPrivacy ? `동의 문안 버전 ${escape(policyVersion)}` : "온라인 접수 시작 전 검토 중인 안내입니다."}</p></div></section><section class="section"><div class="shell policy"><h2>수집 목적과 항목</h2><p>${escape(collectionPurpose)}</p><p><strong>필수</strong> ${escape(requiredItems)}</p><p><strong>선택</strong> ${escape(optionalItems)}</p><p>접수 시 동의 문안의 버전과 동의 시각을 기록합니다.</p>${privacySections.map(([label, value]) => `<h2>${escape(label)}</h2><p>${escape(value)}</p>`).join("")}<h2>동의 거부</h2><p>동의를 거부하시면 온라인 접수를 이용할 수 없습니다. <a class="text-link" href="tel:01096460519">전화 상담 ${site.phone}</a>은 이용하실 수 있습니다.</p></div></section>`}));
 write("sitemap.xml",`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["","cases.html",...programs.map(p=>`program-${p.id}.html`)].map(path=>`<url><loc>${new URL(path,site.url).href}</loc></url>`).join("")}</urlset>\n`);
 write("robots.txt",`User-agent: *\nAllow: /\nSitemap: ${site.url}sitemap.xml\n`);

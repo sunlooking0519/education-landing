@@ -12,6 +12,7 @@ const settings = {
   INQUIRY_NOTIFY_SECRET: "test-notify",
   INQUIRY_NOTIFY_FROM: "sender@example.com",
   INQUIRY_NOTIFY_TO: "recipient@example.com",
+  INQUIRY_OPERATOR_URL: "https://supabase.com/dashboard/project/testproject/editor",
   RESEND_API_KEY: "test-mail",
   SUPABASE_URL: "https://database.example",
   SUPABASE_SERVICE_ROLE_KEY: "test-service",
@@ -28,11 +29,14 @@ const post = (overrides = {}, source = origin) => new Request(endpoint, {
 
 test("accepts consent, normalizes contacts, filters tracking, and returns a receipt", async () => {
   const calls = [];
+  const stored = new Map();
   const handler = createHandler((key) => settings[key], async (url, options) => {
     calls.push(JSON.parse(options.body));
     assert(url.endsWith("/rpc/submit_education_inquiry"));
     assert.equal(options.headers.Authorization, "Bearer test-service");
-    return Response.json("test-receipt");
+    const body = JSON.parse(options.body);
+    if (!stored.has(body.p_request_id)) stored.set(body.p_request_id, "test-receipt");
+    return Response.json(stored.get(body.p_request_id));
   });
   for (let attempt = 0; attempt < 2; attempt++) {
     const response = await handler(post());
@@ -41,6 +45,7 @@ test("accepts consent, normalizes contacts, filters tracking, and returns a rece
     assert.deepEqual(await response.json(), { receipt_id: "test-receipt" });
   }
   assert.deepEqual(calls[0], calls[1]);
+  assert.equal(stored.size, 1);
   assert.equal(calls[0].p_inquiry.phone, "01000000000");
   assert.deepEqual(calls[0].p_inquiry.attribution, { source: "naver_blog" });
   assert(!calls[0].p_phone_bucket.includes("01000000000"));
@@ -74,7 +79,7 @@ test("notification requires a secret and retries without exposing contact detail
     calls.push([url, options]);
     if (url.endsWith("claim_education_notifications")) return Response.json([{ id: sample.request_id, attempt: fail ? 1 : 2 }]);
     if (url.startsWith("https://api.resend.com")) return new Response(null, { status: fail ? 503 : 200 });
-    assert.match(url, /notify_attempts=eq\.2$/);
+    assert.match(url, /notify_attempts=eq\.[12]&notified_at=is\.null$/);
     return new Response(null, { status: 204 });
   });
   const notify = (token) => handler(new Request(endpoint + "?action=notify", {
@@ -82,9 +87,12 @@ test("notification requires a secret and retries without exposing contact detail
   }));
   assert.equal((await notify("wrong")).status, 401);
   assert.equal(calls.length, 0);
-  assert.deepEqual(await (await notify("test-notify")).json(), { sent: 0 });
+  assert.deepEqual(await (await notify("test-notify")).json(), { sent: 0, pending: 1 });
+  assert.deepEqual(JSON.parse(calls[2][1].body), { notification_failure: "provider_rejected" });
   fail = false;
-  assert.deepEqual(await (await notify("test-notify")).json(), { sent: 1 });
-  assert.equal(calls[1][1].headers["Idempotency-Key"], calls[3][1].headers["Idempotency-Key"]);
-  assert(!calls[3][1].body.includes(sample.phone));
+  assert.deepEqual(await (await notify("test-notify")).json(), { sent: 1, pending: 0 });
+  assert.equal(calls[1][1].headers["Idempotency-Key"], calls[4][1].headers["Idempotency-Key"]);
+  assert(!calls[4][1].body.includes(sample.phone));
+  assert(JSON.parse(calls[4][1].body).text.includes(settings.INQUIRY_OPERATOR_URL));
+  assert.equal(JSON.parse(calls[5][1].body).notification_failure, null);
 });
