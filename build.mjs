@@ -1,3 +1,4 @@
+import { courses, lessons } from "./data/courses.mjs";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { site, programs, cases, posts, faq } from "./data/content.mjs";
@@ -64,20 +65,40 @@ const fields = `
 </fieldset></form></div></section>`;
 
 const firstCase = cases[0];
+
+const courseDeck = `<section id="curriculum" class="section deck" aria-label="프로그램별 교육과정"><div class="shell">
+<h2>프로그램별 교육과정</h2>
+<div class="deck-controls" hidden>
+<div class="picks">${courses.map((c,i)=>`<button data-index="${i}">${c.label}</button>`).join("")}</div>
+<div class="arrows"><button class="prev" aria-label="이전 교육과정">←</button><output></output><button class="next" aria-label="다음 교육과정">→</button></div></div>
+<div aria-live="polite">${courses.map(({label,id,title,photo:[image,w,h,alt],items})=>`
+<article class="slide">
+<div class="visual">${photo({image,alt,size:[w,h]})}${label==="메이커"?photo({image:"curriculum-maker-1.webp",alt:"교구 배선을 연결하는 학생",size:[563,1000]}):""}</div>
+<div><p class="eyebrow">${label}</p><h3>${title}</h3>
+<dl>${items.map(([key,value])=>`<div><dt>${key}</dt><dd>${value}</dd></div>`).join("")}</dl>
+<a class="text-link" href="${inquiry(id)}">${label} 교육 문의 →</a></div>
+</article>`).join("")}</div></div></section><script src="courses.js" defer></script>`;
+
 const home = `
-<section class="hero section"><div class="shell hero-inner"><div class="hero-copy"><p class="eyebrow">학교 방문 교육 · 기관 출강</p><h1>학교와 기관을 위한<br><em>맞춤형 AI·디지털 교육</em></h1><p>어린이의 첫 코딩 수업부터 청소년의 교과 탐구, 대학생의 AI 실무 역량과 시니어의 디지털 생활교육까지. 학습자의 수준과 교육 현장의 목표에 맞춰 수업을 기획하고 운영합니다.</p><div class="actions"><a class="button primary" href="#programs">교육 프로그램 살펴보기</a><a class="button outline" href="#inquiry">교육 상담 및 출강 문의</a></div></div>
-<figure class="hero-photo">${photo({image:"classroom.webp",alt:"상지여중 교실에서 학생들이 강사의 AI 활용 설명을 듣는 모습",size:[1400,788]},true)}<figcaption>원주 상지여자중학교 교과 탐구 수업</figcaption></figure></div></section>
-<section id="programs" class="section"><span id="results" class="anchor" aria-hidden="true"></span><div class="shell"><p class="eyebrow">교육 프로그램</p><h2>어떤 교육을 찾고 계신가요?</h2><p class="section-intro">배우는 사람과 수업 목표에 맞춰 과정을 살펴보세요.</p><div class="program-grid">${programs.map(p=>`<a class="program-card" href="program-${p.id}.html"><span>${p.audience}</span><h3>${p.title}</h3><p>${p.summary}</p><span class="card-link">과정 자세히 보기 <span aria-hidden="true">→</span></span></a>`).join("")}</div></div></section>
+<section class="hero section"><div class="shell hero-inner"><div class="hero-copy"><p class="eyebrow">학교 방문 교육 · 기관 출강</p><h1>학교와 기관을 위한<br><em>맞춤형 AI·디지털 교육</em></h1><p>첫 코딩부터 교과 탐구, 대학 AI 실무와 시니어 생활교육까지. 배울 사람과 수업 목표에 맞춰 강사가 직접 찾아갑니다.</p><div class="actions"><a class="button primary" href="#programs">대상별 프로그램</a><a class="button outline" href="#curriculum">교육과정 살펴보기 ↓</a><a class="text-link" href="#inquiry">출강 문의 ↗</a></div></div>
+<figure class="field"><a href="cases.html#gaat">
+${photo({image:"lesson-6.webp",size:[1220,687],alt:"교실 앞에서 발표하는 상지여중 학생과 모둠 친구들"},true)}
+${photo({image:"lesson-1.webp",size:[1220,687],alt:"교과 탐구 질문을 설명하는 강사"},true)}
+${photo({image:"lesson-2.webp",size:[1220,687],alt:"토양의 생성 과정을 발표하는 모습"},true)}
+<span>원주 상지여자중학교 · 교과 탐구 수업 <b>사례 보기 ↗</b></span></a></figure></div></section>
+<section id="programs" class="section"><span id="results" class="anchor" aria-hidden="true"></span><div class="shell"><p class="eyebrow">교육 프로그램</p><h2>어떤 교육을 찾고 계신가요?</h2><p class="section-intro">배우는 사람과 수업 목표에 맞춰 과정을 살펴보세요.</p><div class="program-grid">${programs.map(p=>`<a class="program-card" href="program-${p.id}.html"><div class="course-photo">${photo({...p.cover,alt:""})}<span>${p.audience}</span></div><h3>${p.title}</h3><p>${p.summary}</p><span class="card-link">과정 자세히 보기 <span aria-hidden="true">→</span></span></a>`).join("")}</div></div></section>
+${courseDeck}
 <section id="cases" class="section blue-section"><div class="shell"><h2>교육 현장에서 만나는 AI 수업</h2><article class="feature">${photo(firstCase)}<div><p class="eyebrow">${firstCase.label}</p><h3>${firstCase.title}</h3><p>${firstCase.summary}</p><div class="actions"><a class="button primary" href="${blog(firstCase.blog)}">수업 현장 자세히 보기</a><a class="button outline" href="${inquiry("gaat")}">우리 학교 교육 문의</a><a class="text-link" href="cases.html#gaat">운영 사례 모아보기 →</a></div></div></article></div></section>
-<section id="about" class="section"><div class="shell"><p class="eyebrow">교육 소개</p><h2>수업이 끝난 뒤에도 스스로 활용할 수 있도록</h2><div class="feature-list"><article><h3>수준에 맞춘 시작</h3><p>코딩이 처음인 어린이는 화살표 카드부터, 스마트폰에 익숙하지 않은 어르신은 화면을 직접 확인하는 활동부터 시작합니다.</p></article><article><h3>직접 만드는 실습</h3><p>코딩 작품, 탐구 발표자료, 업무 문서처럼 수업 뒤에도 열어볼 수 있는 결과물을 완성합니다.</p></article><article><h3>근거를 확인하는 습관</h3><p>AI가 알려준 수치나 출처를 교과서와 공개 자료에서 확인하고, 이해한 내용을 자기 말로 정리합니다.</p></article></div><h3 class="process-title">교육 진행 절차</h3><ol class="process">${["교육 문의","대상·일정 상담","과정과 견적 제안","일정 확정과 준비","수업 진행 및 결과 공유"].map(x=>`<li>${x}</li>`).join("")}</ol></div></section>
+<section id="about" class="section"><div class="shell"><p class="eyebrow">교육 소개</p><h2>수업이 끝난 뒤에도 스스로 활용할 수 있도록</h2><div class="teaching"><div>${photo({image:"hero-main-soft-blur.webp",size:[1448,1086],alt:"강사가 보여 주는 노트북 화면을 함께 살펴보는 어린이들"})}</div><div class="feature-list"><article><h3>수준에 맞춘 시작</h3><p>코딩이 처음인 어린이는 화살표 카드부터, 스마트폰에 익숙하지 않은 어르신은 화면을 직접 확인하는 활동부터 시작합니다.</p></article><article><h3>직접 만드는 실습</h3><p>코딩 작품, 탐구 발표자료, 업무 문서처럼 수업 뒤에도 열어볼 수 있는 결과물을 완성합니다.</p></article><article><h3>근거를 확인하는 습관</h3><p>AI가 알려준 수치나 출처를 교과서와 공개 자료에서 확인하고, 이해한 내용을 자기 말로 정리합니다.</p></article></div></div><h3 class="process-title">교육 진행 절차</h3><ol class="process">${["교육 문의","대상·일정 상담","과정과 견적 제안","일정 확정과 준비","수업 진행 및 결과 공유"].map(x=>`<li>${x}</li>`).join("")}</ol></div></section>
 <section id="blog" class="section blue-section"><div class="shell"><div class="section-heading"><h2>함께 읽는 AI 교육노트</h2><a class="text-link" href="${site.blog}">교육노트 더 읽어보기 →</a></div><div class="post-grid">${posts.map(p=>`<article class="post-card"><a href="${blog(p.id)}"><img src="assets/${p.image}" width="768" height="432" alt="" loading="lazy"><div><p class="eyebrow">${p.category}</p><h3>${p.title}</h3><p>${p.summary}</p></div></a></article>`).join("")}</div></div></section>
 <section class="section"><div class="shell faq"><h2>자주 묻는 질문</h2><div>${faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></div></section>
 ${fields}`;
 
 write("index.html", layout({title: `${site.brand}｜학교·기관 맞춤형 AI·디지털 교육`, description:site.description, path:"", body:home, home:true}));
 for (const p of programs) {
-  const body = `<section class="section detail-heading"><div class="shell"><a class="text-link" href="index.html#programs">← 교육 프로그램</a><p class="eyebrow">${p.audience}</p><h1>${p.title}</h1><p>${p.summary}</p><a class="button primary" href="${inquiry(p.id)}">이 과정 교육 문의</a></div></section>
-  <section class="section"><div class="shell detail-layout"><div>${photo(p) || '<img src="assets/mark.svg" width="100" height="100" alt="">'}</div><div><h2>수업 구성</h2><dl class="facts">${[["대상",p.audience],["교육 목표",p.goal],["주요 활동",p.activities],["차시·운영 형태",p.format],["결과물",p.output],["준비물과 환경",p.equipment]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${p.related ? `<a class="text-link" href="cases.html#${p.related}">관련 수업 사례 보기 →</a>` : ""}</div></div></section>`;
+  const body = `<section class="section detail-heading"><div class="shell hero-inner"><div><a class="text-link" href="index.html#programs">← 교육 프로그램</a><p class="eyebrow">${p.audience}</p><h1>${p.title}</h1><p>${p.summary}</p><a class="button primary" href="${inquiry(p.id)}">이 과정 교육 문의</a></div><div class="detail-cover">${photo(p.cover,true)}</div></div></section>
+<section class="section shell steps"><p class="eyebrow">수업 진행 예시</p><h2>${p.goal}</h2><ol>${lessons[p.id].map(([name,desc],i)=>`<li><span>0${i+1}</span><h3>${name}</h3><p>${desc}</p></li>`).join("")}</ol></section>
+  <section class="section blue-section"><div class="shell detail-layout"><div><h2>수업 구성</h2>${p.image ? photo(p) : '<p class="practice">스마트폰 실습 체크리스트</p><ul class="checklist"><li>앨범에서 원하는 사진 찾기</li><li>받는 사람과 사진을 확인하기</li><li>전송한 사진을 대화방에서 열기</li></ul>'}</div><div><dl class="facts">${[["대상",p.audience],["교육 목표",p.goal],["주요 활동",p.activities],["차시·운영 형태",p.format],["결과물",p.output],["준비물과 환경",p.equipment]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${p.related ? `<a class="text-link" href="cases.html#${p.related}">관련 수업 사례 보기 →</a>` : ""}<div class="actions"><a class="button primary" href="${inquiry(p.id)}">이 과정 교육 문의</a><a class="text-link" href="index.html#curriculum">다른 교육과정 보기 →</a></div></div></div></section>`;
   const path = `program-${p.id}.html`;
   write(path,layout({title:`${p.title}｜${site.brand}`,description:p.summary,path,body}));
 }
