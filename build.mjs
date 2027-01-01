@@ -41,7 +41,7 @@ ${home ? '<script type="application/ld+json">'+ JSON.stringify({"@context":"http
 
 const fields = `
 <section id="inquiry" class="section inquiry-section"><span id="apply" class="anchor" aria-hidden="true"></span><div class="shell contact-layout">
-<div><p class="eyebrow">교육 상담 및 출강 문의</p><h2>우리 학교와 기관에는<br>어떤 수업이 어울릴까요?</h2><p>일정이나 예산이 미정이어도 괜찮습니다. 교육 대상과 원하는 활동을 알려주시면 교육 환경에 맞는 과정을 함께 살펴보겠습니다.</p><a class="button outline" href="tel:01096460519">전화 상담하기 ${site.phone}</a></div>
+<div><p class="eyebrow">교육 상담 및 출강 문의</p><h2>우리 학교와 기관에는<br>어떤 수업이 어울릴까요?</h2><p>일정이나 예산이 미정이어도 괜찮습니다. 교육 대상과 원하는 활동을 알려주시면 교육 환경에 맞는 과정을 함께 살펴보겠습니다.</p><a class="button outline" href="tel:01096460519">전화 상담하기 ${site.phone}</a><div class="section-photo inquiry-photo">${photo({image:"consultation-planning.webp",alt:"열린 노트와 태블릿을 앞에 두고 교육 일정을 의논하는 손",size:[1200,800]})}</div></div>
 <form id="inquiry-form"><p class="form-note" id="form-status" role="status" tabindex="-1">온라인 문의 준비 중입니다. 전화로 상담하실 수 있습니다.</p>
 <fieldset class="form-fields"><legend>교육 상담 및 견적 문의</legend>
 <div class="field-grid">
@@ -91,7 +91,7 @@ ${courseDeck}
 <section id="cases" class="section blue-section"><div class="shell"><h2>교육 현장에서 만나는 AI 수업</h2><article class="feature">${photo(firstCase)}<div><p class="eyebrow">${firstCase.label}</p><h3>${firstCase.title}</h3><p>${firstCase.summary}</p><div class="actions"><a class="button primary" href="${blog(firstCase.blog)}">수업 현장 자세히 보기</a><a class="button outline" href="${inquiry("gaat")}">우리 학교 교육 문의</a><a class="text-link" href="cases.html#gaat">운영 사례 모아보기 →</a></div></div></article></div></section>
 <section id="about" class="section"><div class="shell"><p class="eyebrow">교육 소개</p><h2>수업이 끝난 뒤에도 스스로 활용할 수 있도록</h2><div class="teaching"><div>${photo({image:"hero-main-soft-blur.webp",size:[1448,1086],alt:"강사가 보여 주는 노트북 화면을 함께 살펴보는 어린이들"})}</div><div class="feature-list"><article><h3>수준에 맞춘 시작</h3><p>코딩이 처음인 어린이는 화살표 카드부터, 스마트폰에 익숙하지 않은 어르신은 화면을 직접 확인하는 활동부터 시작합니다.</p></article><article><h3>직접 만드는 실습</h3><p>코딩 작품, 탐구 발표자료, 업무 문서처럼 수업 뒤에도 열어볼 수 있는 결과물을 완성합니다.</p></article><article><h3>근거를 확인하는 습관</h3><p>AI가 알려준 수치나 출처를 교과서와 공개 자료에서 확인하고, 이해한 내용을 자기 말로 정리합니다.</p></article></div></div><h3 class="process-title">교육 진행 절차</h3><ol class="process">${["교육 문의","대상·일정 상담","과정과 견적 제안","일정 확정과 준비","수업 진행 및 결과 공유"].map(x=>`<li>${x}</li>`).join("")}</ol></div></section>
 <section id="blog" class="section blue-section"><div class="shell"><div class="section-heading"><h2>함께 읽는 AI 교육노트</h2><a class="text-link" href="${site.blog}">교육노트 더 읽어보기 →</a></div><div class="post-grid">${posts.map(p=>`<article class="post-card"><a href="${blog(p.id)}"><img src="assets/${p.image}" width="768" height="432" alt="" loading="lazy"><div><p class="eyebrow">${p.category}</p><h3>${p.title}</h3><p>${p.summary}</p></div></a></article>`).join("")}</div></div></section>
-<section class="section"><div class="shell faq"><h2>자주 묻는 질문</h2><div>${faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></div></section>
+<section class="section"><div class="shell faq"><div><h2>자주 묻는 질문</h2><div class="section-photo faq-photo">${photo({image:"sangji.webp",alt:"태블릿과 활동지를 활용해 상지여중 학생들이 모둠별로 탐구하는 모습",size:[1400,788]})}</div></div><div>${faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></div></section>
 ${fields}`;
 
 write("index.html", layout({title: `${site.brand}｜학교·기관 맞춤형 AI·디지털 교육`, description:site.description, path:"", body:home, home:true}));

@@ -193,3 +193,8 @@ form input[type=checkbox]{accent-color:var(--blue)}
  .deck button[data-index]{font-size:13px;padding:6px clamp(5px,1.7vw,10px)}
  .deck.section{padding-block:34px}
 }
+
+.section-photo{margin-top:20px;overflow:hidden;border-radius:14px;background:var(--pale)}
+.section-photo img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.faq-photo img{object-position:center 62%}
+@media(max-width:780px){.section-photo{margin-top:14px}.section-photo img{aspect-ratio:2/1}}
