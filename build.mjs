@@ -41,7 +41,7 @@ ${home ? '<script type="application/ld+json">'+ JSON.stringify({"@context":"http
 
 const fields = `
 <section id="inquiry" class="section inquiry-section"><span id="apply" class="anchor" aria-hidden="true"></span><div class="shell contact-layout">
-<div><p class="eyebrow">교육 상담 및 출강 문의</p><h2>우리 학교와 기관에는<br>어떤 수업이 어울릴까요?</h2><p>일정이나 예산이 미정이어도 괜찮습니다. 교육 대상과 원하는 활동을 알려주시면 교육 환경에 맞는 과정을 함께 살펴보겠습니다.</p><a class="button outline" href="tel:01096460519">전화 상담하기 ${site.phone}</a><div class="inquiry-photos"><div class="section-photo">${photo({image:"consultation-planning.webp",alt:"열린 노트와 태블릿을 앞에 두고 교육 일정을 의논하는 손",size:[1200,800]})}</div><div class="section-photo">${photo({image:"consultation-materials.webp",alt:"수업 전에 활동 카드와 교재를 준비하는 손",size:[1200,800]})}</div></div></div>
+<div><p class="eyebrow">교육 상담 및 출강 문의</p><h2>우리 학교와 기관에는<br>어떤 수업이 어울릴까요?</h2><p>일정이나 예산이 미정이어도 괜찮습니다. 교육 대상과 원하는 활동을 알려주시면 교육 환경에 맞는 과정을 함께 살펴보겠습니다.</p><a class="button outline" href="tel:01096460519">전화 상담하기 ${site.phone}</a><div class="inquiry-photos"><div class="section-photo">${photo({image:"consultation-planning.webp",alt:"열린 노트와 태블릿을 앞에 두고 교육 일정을 의논하는 손",size:[1200,800]})}</div><div class="section-photo">${photo({image:"consultation-gaat-card.webp",alt:"GAAT 교재와 김경희 총국장 명함을 준비하는 모습",size:[1200,800]})}</div></div></div>
 <form id="inquiry-form"><p class="form-note" id="form-status" role="status" tabindex="-1">온라인 문의 준비 중입니다. 전화로 상담하실 수 있습니다.</p>
 <fieldset class="form-fields"><legend>교육 상담 및 견적 문의</legend>
 <div class="field-grid">
