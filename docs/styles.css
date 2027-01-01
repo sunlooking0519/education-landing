@@ -196,5 +196,6 @@ form input[type=checkbox]{accent-color:var(--blue)}
 
 .section-photo{margin-top:20px;overflow:hidden;border-radius:14px;background:var(--pale)}
 .section-photo img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
-.faq-photo img{object-position:center 62%}
-@media(max-width:780px){.section-photo{margin-top:14px}.section-photo img{aspect-ratio:2/1}}
+.inquiry-photos{display:grid;gap:14px;margin-top:20px}
+.inquiry-photos .section-photo{margin-top:0}
+@media(max-width:780px){.section-photo,.inquiry-photos{margin-top:14px}.section-photo img{aspect-ratio:2/1}.inquiry-photos .section-photo img{max-height:210px}}
