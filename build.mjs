@@ -111,38 +111,40 @@ const steps = [
   }
 ].map((step, i) => ({ ...step, path: `process-${i + 1}.html` }));
 
-function navGroup(id, title, href, links) {
+function navGroup(id, title, href, variant, items, feature) {
   const contact = id === "contact";
   return `<div class="nav-group${contact ? " nav-contact" : ""}">
     <a href="${href}"${contact ? ' class="button primary nav-inquiry"' : ""}>${title}</a>
     <button type="button" class="nav-toggle" aria-label="${title} 하위 메뉴" aria-expanded="false" aria-controls="sub-${id}"></button>
-    <ul class="nav-panel" id="sub-${id}" hidden>
-      ${links.map(([url, label]) => `<li><a href="${escape(url)}">${escape(label)}</a></li>`).join("")}
+    <ul class="nav-panel nav-${variant}" id="sub-${id}" hidden>
+${feature ? `<li class="nav-feature"><a href="${feature.url}"><span>${title}</span><strong>${feature.heading}</strong><b>${feature.label}　→</b></a></li>` : ""}
+      ${items.map(({url, label, note, icon, number, image}) => `<li><a href="${escape(url)}">
+        ${image ? `<img src="assets/${image}" alt="" loading="lazy">` :
+          `<span class="nav-symbol">${icon ? `<img src="assets/nav/${icon}.svg" alt="">` : number}</span>`}
+        <span>${note ? `<small>${escape(note)}</small>` : ""}${escape(label)}</span>
+      </a></li>`).join("")}
     </ul>
   </div>`;
 }
 
+const programIcons = { kids: "blocks", gaat: "flask-conical", career: "bot", university: "graduation-cap", teachers: "presentation", senior: "smartphone" };
 const nav = [
-  navGroup("programs", "교육 프로그램", "index.html#programs", [
-    ["index.html#curriculum", "교육과정 살펴보기"],
-    ...programs.map(p => [`program-${p.id}.html`, p.title])
-  ]),
-  navGroup("cases", "교육 현장 사례", "index.html#cases", [
-    ["cases.html", "전체 사례 보기"],
-    ...cases.map(c => [`cases.html#${c.id}`, c.title])
-  ]),
-  navGroup("about", "교육 소개", "index.html#about", [
-    ["index.html#process", "교육 진행 절차"],
-    ...steps.map((step, i) => [step.path, `${i + 1}단계 · ${step.title}`])
-  ]),
-  navGroup("blog", "블로그", site.blog, [
-    ["index.html#blog", "함께 읽는 AI 교육노트"],
-    ...posts.map(p => [blog(p.id), p.title])
-  ]),
-  navGroup("contact", "교육 문의", "index.html#inquiry", [
-    ["index.html#inquiry", "교육 문의하기"],
-    ["index.html#faq", "자주 묻는 질문"],
-    ["privacy.html", "개인정보 처리 안내"]
+  navGroup("programs", "교육 프로그램", "index.html#programs", "mega",
+    programs.map(p => ({ url: `program-${p.id}.html`, label: p.title, note: p.audience, icon: programIcons[p.id] })),
+    { url: "index.html#curriculum", heading: "누구를 위한 <br>수업인가요?", label: "교육과정 살펴보기" }),
+  navGroup("cases", "교육 현장 사례", "index.html#cases", "gallery",
+    cases.map(c => ({ url: `cases.html#${c.id}`, label: c.title, note: c.label, image: c.image || "program-university.webp" })),
+    { url: "cases.html", heading: "수업 현장 둘러보기", label: "전체 사례 보기" }),
+  navGroup("about", "교육 소개", "index.html#about", "mega",
+    steps.map((step, i) => ({ url: step.path, label: step.title, number: i + 1 })),
+    { url: "index.html#process", heading: "수업이 끝난 뒤에도 <br>스스로 활용하도록", label: "교육 진행 절차" }),
+  navGroup("blog", "블로그", site.blog, "gallery",
+    posts.map(p => ({ url: blog(p.id), label: p.title, note: p.category, image: p.image })),
+    { url: "index.html#blog", heading: "함께 읽는 AI 교육노트", label: "추천 글 모아보기" }),
+  navGroup("contact", "교육 문의", "index.html#inquiry", "quick", [
+    { url: "index.html#inquiry", label: "교육 문의하기", icon: "mail" },
+    { url: "index.html#faq", label: "자주 묻는 질문", icon: "circle-help" },
+    { url: "privacy.html", label: "개인정보 처리 안내", icon: "shield-check" }
   ])
 ].join("");
 
