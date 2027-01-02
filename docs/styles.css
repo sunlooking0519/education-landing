@@ -344,3 +344,11 @@ form input[type=checkbox]{accent-color:var(--blue)}
   .nav-mega .nav-feature strong br { display:none }
   .nav-mega .nav-feature a::after { display:block; font-size:68px; bottom:-14px; right:6px }
 }
+
+.footer .social-link { display:inline-flex; align-items:center; gap:8px; min-height:44px }
+.footer .copyright { margin-top:18px; padding-top:16px; border-top:1px solid #cedee8; color:#485b74 }
+.footer .copyright small { font-size:.8rem }
+@media(max-width:600px){
+  .footer nav { display:grid; grid-template-columns:repeat(2,auto); gap:6px 16px }
+  .footer .social-link { grid-row:1 }
+}

@@ -20,6 +20,7 @@ const photo = ({ image, alt = "", size }, eager = false) => image
   ? `<img src="assets/${image}" width="${size[0]}" height="${size[1]}" alt="${escape(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>`
   : "";
 
+const copyrightYear = new Date().getFullYear();
 function layout({ title, description, path, body, home = false, privateDraft = false }) {
   const canonical = new URL(path, site.url).href;
   return `<!doctype html>
@@ -33,7 +34,19 @@ ${home ? '<script type="application/ld+json">'+ JSON.stringify({"@context":"http
 </head><body><a class="skip" href="#content">본문으로 이동</a>
 <header class="site-header"><div class="shell header-inner"><a class="brand" href="index.html" aria-label="${site.brand} 홈">${logo}</a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation">메뉴</button><nav id="navigation" aria-label="주 메뉴">${nav}</nav></div></header>
 <main id="content">${body}</main>
-<footer class="footer"><div class="shell footer-inner"><div><a href="index.html">${logo}</a><p>AI·디지털 교육 기획 및 운영</p></div><nav aria-label="하단 메뉴"><a href="tel:01096460519">${site.phone}</a><a href="${site.blog}">네이버 블로그</a><a href="${site.instagram}">인스타그램</a><a href="privacy.html">개인정보 처리 안내</a></nav></div></footer>
+<footer class="footer"><div class="shell footer-inner"><div><a href="index.html">${logo}</a><p>AI·디지털 교육 기획 및 운영</p></div><nav aria-label="하단 메뉴"><a href="tel:01096460519">${site.phone}</a>
+<a class="social-link" href="${site.blog}"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28">
+  <rect width="28" height="28" rx="8" fill="#03c75a"/>
+  <path fill="white" d="M7 7h5l5 7V7h4v14h-5l-5-7v7H7z"/>
+</svg>네이버 블로그</a>
+<a class="social-link" href="${site.instagram}"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28">
+  <defs><linearGradient id="instagram-gradient" x1="0" y1="1" x2=".75" y2="0"><stop stop-color="#ffb23e"/><stop offset=".5" stop-color="#ef2461"/><stop offset="1" stop-color="#8434ca"/></linearGradient></defs>
+  <rect width="28" height="28" rx="8" fill="url(#instagram-gradient)"/>
+  <g fill="none" stroke="white" stroke-width="2"><rect x="5" y="5" width="18" height="18" rx="5.5"/><circle cx="14" cy="14" r="4.3"/></g>
+  <circle cx="19.6" cy="8.5" r="1.2" fill="white"/>
+</svg>인스타그램</a>
+<a href="privacy.html">개인정보 처리 안내</a></nav></div>
+<div class="shell copyright"><small>© ${copyrightYear} ${site.brand}. All rights reserved.</small></div></footer>
 <div class="mobile-actions"><a href="tel:01096460519">전화 상담</a><a class="primary" href="index.html#inquiry">교육 문의하기</a></div>
 </body></html>`;
 }
