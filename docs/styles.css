@@ -352,3 +352,4 @@ form input[type=checkbox]{accent-color:var(--blue)}
   .footer nav { display:grid; grid-template-columns:repeat(2,auto); gap:6px 16px }
   .footer .social-link { grid-row:1 }
 }
+.footer .social-link img { width:26px; height:26px; border-radius:7px }

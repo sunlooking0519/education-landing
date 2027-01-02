@@ -11,6 +11,12 @@ write(styleName, styles);
 const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 })[char]);
+// Footer icon: https://github.com/jiwonrom/KoreanSNSicon/blob/master/blog_colored.png
+function linkAttrs(url) {
+  const social = url === site.blog || url.startsWith(site.blog + "/") || url === site.instagram;
+  return `href="${escape(url)}"${social ? ' target="_blank" rel="noopener noreferrer" title="새 탭에서 열기"' : ""}`;
+}
+
 const blog = (id) => `${site.blog}/${id}`;
 const brandAssets = "assets/brand/";
 const logo = `<img src="${brandAssets}02_Logo.svg" width="1920" height="420" alt="${site.brand}">`;
@@ -35,11 +41,8 @@ ${home ? '<script type="application/ld+json">'+ JSON.stringify({"@context":"http
 <header class="site-header"><div class="shell header-inner"><a class="brand" href="index.html" aria-label="${site.brand} 홈">${logo}</a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation">메뉴</button><nav id="navigation" aria-label="주 메뉴">${nav}</nav></div></header>
 <main id="content">${body}</main>
 <footer class="footer"><div class="shell footer-inner"><div><a href="index.html">${logo}</a><p>AI·디지털 교육 기획 및 운영</p></div><nav aria-label="하단 메뉴"><a href="tel:01096460519">${site.phone}</a>
-<a class="social-link" href="${site.blog}"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28">
-  <rect width="28" height="28" rx="8" fill="#03c75a"/>
-  <path fill="white" d="M7 7h5l5 7V7h4v14h-5l-5-7v7H7z"/>
-</svg>네이버 블로그</a>
-<a class="social-link" href="${site.instagram}"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28">
+<a class="social-link" ${linkAttrs(site.blog)}><img src="assets/nav/naver-blog.png" alt="" width="26" height="26">네이버 블로그</a>
+<a class="social-link" ${linkAttrs(site.instagram)}><svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28">
   <defs><linearGradient id="instagram-gradient" x1="0" y1="1" x2=".75" y2="0"><stop stop-color="#ffb23e"/><stop offset=".5" stop-color="#ef2461"/><stop offset="1" stop-color="#8434ca"/></linearGradient></defs>
   <rect width="28" height="28" rx="8" fill="url(#instagram-gradient)"/>
   <g fill="none" stroke="white" stroke-width="2"><rect x="5" y="5" width="18" height="18" rx="5.5"/><circle cx="14" cy="14" r="4.3"/></g>
@@ -127,11 +130,11 @@ const steps = [
 function navGroup(id, title, href, variant, items, feature) {
   const contact = id === "contact";
   return `<div class="nav-group${contact ? " nav-contact" : ""}">
-    <a href="${href}"${contact ? ' class="button primary nav-inquiry"' : ""}>${title}</a>
+    <a ${linkAttrs(href)}${contact ? ' class="button primary nav-inquiry"' : ""}>${title}</a>
     <button type="button" class="nav-toggle" aria-label="${title} 하위 메뉴" aria-expanded="false" aria-controls="sub-${id}"></button>
     <ul class="nav-panel nav-${variant}" id="sub-${id}" hidden>
 ${feature ? `<li class="nav-feature"><a href="${feature.url}"><span>${title}</span><strong>${feature.heading}</strong><b>${feature.label}　→</b></a></li>` : ""}
-      ${items.map(({url, label, note, icon, number, image}) => `<li><a href="${escape(url)}">
+      ${items.map(({url, label, note, icon, number, image}) => `<li><a ${linkAttrs(url)}>
         ${image ? `<img src="assets/${image}" alt="" loading="lazy">` :
           `<span class="nav-symbol">${icon ? `<img src="assets/nav/${icon}.svg" alt="">` : number}</span>`}
         <span>${note ? `<small>${escape(note)}</small>` : ""}${escape(label)}</span>
@@ -186,12 +189,12 @@ ${photo({image:"hero-sangji-presentation.webp",size:[1200,676],alt:"상지여중
 <span>원주 상지여자중학교 · 교과 탐구 수업 <b>사례 보기 ↗</b></span></a></figure></div></section>
 <section id="programs" class="section"><span id="results" class="anchor" aria-hidden="true"></span><div class="shell"><p class="eyebrow">교육 프로그램</p><h2>어떤 교육을 찾고 계신가요?</h2><p class="section-intro">배우는 사람과 수업 목표에 맞춰 과정을 살펴보세요.</p><div class="program-grid">${programs.map(p=>`<a class="program-card" href="program-${p.id}.html"><div class="course-photo">${photo({...p.cover,image:p.cardImage ?? p.cover.image,alt:""})}<span>${p.audience}</span></div><h3>${p.title}</h3><p>${p.summary}</p><span class="card-link">과정 자세히 보기 <span aria-hidden="true">→</span></span></a>`).join("")}</div></div></section>
 ${courseDeck}
-<section id="cases" class="section blue-section"><div class="shell"><h2>교육 현장에서 만나는 AI 수업</h2><article class="feature">${photo(firstCase)}<div><p class="eyebrow">${firstCase.label}</p><h3>${firstCase.title}</h3><p>${firstCase.summary}</p><div class="actions"><a class="button primary" href="${blog(firstCase.blog)}">수업 현장 자세히 보기</a><a class="button outline" href="${inquiry("gaat")}">우리 학교 교육 문의</a><a class="text-link" href="cases.html#gaat">운영 사례 모아보기 →</a></div></div></article></div></section>
+<section id="cases" class="section blue-section"><div class="shell"><h2>교육 현장에서 만나는 AI 수업</h2><article class="feature">${photo(firstCase)}<div><p class="eyebrow">${firstCase.label}</p><h3>${firstCase.title}</h3><p>${firstCase.summary}</p><div class="actions"><a class="button primary" ${linkAttrs(blog(firstCase.blog))}>수업 현장 자세히 보기</a><a class="button outline" href="${inquiry("gaat")}">우리 학교 교육 문의</a><a class="text-link" href="cases.html#gaat">운영 사례 모아보기 →</a></div></div></article></div></section>
 <section id="about" class="section"><div class="shell"><p class="eyebrow">교육 소개</p><h2>수업이 끝난 뒤에도 스스로 활용할 수 있도록</h2><div class="teaching"><div>${photo({image:"hero-main-soft-blur.webp",size:[1448,1086],alt:"강사가 보여 주는 노트북 화면을 함께 살펴보는 어린이들"})}</div><div class="feature-list"><article><h3>수준에 맞춘 시작</h3><p>코딩이 처음인 어린이는 화살표 카드부터, 스마트폰에 익숙하지 않은 어르신은 화면을 직접 확인하는 활동부터 시작합니다.</p></article><article><h3>직접 만드는 실습</h3><p>코딩 작품, 탐구 발표자료, 업무 문서처럼 수업 뒤에도 열어볼 수 있는 결과물을 완성합니다.</p></article><article><h3>근거를 확인하는 습관</h3><p>AI가 알려준 수치나 출처를 교과서와 공개 자료에서 확인하고, 이해한 내용을 자기 말로 정리합니다.</p></article></div></div><h3 class="process-title" id="process">교육 진행 절차</h3>
 <p class="section-intro">단계를 선택하면 준비할 내용을 확인할 수 있습니다.</p>
 <ol class="process">${steps.map((step, i) => `<li><a href="${step.path}"><span class="step-number">${i + 1}</span><span>${step.title} <span aria-hidden="true">›</span></span></a></li>`).join("")}</ol></div></section>
 <script src="about.js?v=2" defer></script>
-<section id="blog" class="section blue-section"><div class="shell"><div class="section-heading"><h2>함께 읽는 AI 교육노트</h2><a class="text-link" href="${site.blog}">교육노트 더 읽어보기 →</a></div><div class="post-grid">${posts.map(p=>`<article class="post-card"><a href="${blog(p.id)}"><img src="assets/${p.image}" width="768" height="432" alt="" loading="lazy"><div><p class="eyebrow">${p.category}</p><h3>${p.title}</h3><p>${p.summary}</p></div></a></article>`).join("")}</div></div></section>
+<section id="blog" class="section blue-section"><div class="shell"><div class="section-heading"><h2>함께 읽는 AI 교육노트</h2><a class="text-link" ${linkAttrs(site.blog)}>교육노트 더 읽어보기 →</a></div><div class="post-grid">${posts.map(p=>`<article class="post-card"><a ${linkAttrs(blog(p.id))}><img src="assets/${p.image}" width="768" height="432" alt="" loading="lazy"><div><p class="eyebrow">${p.category}</p><h3>${p.title}</h3><p>${p.summary}</p></div></a></article>`).join("")}</div></div></section>
 <section class="section" id="faq"><div class="shell faq"><div><h2>자주 묻는 질문</h2><div class="section-photo">${photo({image:"faq-learning-brand.webp",alt:"모두의 AI 교육노트 로고가 표시된 태블릿을 손으로 가리키는 모습",size:[1200,800]})}</div></div><div>${faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></div></section>
 ${fields}`;
 
@@ -203,7 +206,7 @@ for (const p of programs) {
   const path = `program-${p.id}.html`;
   write(path,layout({title:`${p.title}｜${site.brand}`,description:p.summary,path,body}));
 }
-write("cases.html",layout({title:`교육 현장 사례｜${site.brand}`,description:"상지여자중학교 교과 탐구, 초등 진로체험, 우석대학교 생성형 AI 수업 사례를 소개합니다.",path:"cases.html",body:`<section class="section detail-heading"><div class="shell"><a class="text-link" href="index.html#cases">← 첫 화면</a><h1>교육 현장 사례</h1><div class="actions">${cases.map(c=>`<a class="button outline" href="#${c.id}">${c.title}</a>`).join("")}</div></div></section><div class="shell case-list">${cases.map(c=>`<article id="${c.id}" class="case-detail"><div>${photo(c)}</div><div><p class="eyebrow">${c.label}</p><h2>${c.title}</h2><p>${c.summary}</p><p>${c.detail}</p><p><strong>결과물</strong> ${c.output}</p><div class="actions"><a class="button primary" href="${inquiry(c.program)}">우리 학교 교육 문의</a>${c.blog ? `<a class="button outline" href="${blog(c.blog)}">수업 현장 자세히 보기</a>` : ""}</div></div></article>`).join("")}</div>`}));
+write("cases.html",layout({title:`교육 현장 사례｜${site.brand}`,description:"상지여자중학교 교과 탐구, 초등 진로체험, 우석대학교 생성형 AI 수업 사례를 소개합니다.",path:"cases.html",body:`<section class="section detail-heading"><div class="shell"><a class="text-link" href="index.html#cases">← 첫 화면</a><h1>교육 현장 사례</h1><div class="actions">${cases.map(c=>`<a class="button outline" href="#${c.id}">${c.title}</a>`).join("")}</div></div></section><div class="shell case-list">${cases.map(c=>`<article id="${c.id}" class="case-detail"><div>${photo(c)}</div><div><p class="eyebrow">${c.label}</p><h2>${c.title}</h2><p>${c.summary}</p><p>${c.detail}</p><p><strong>결과물</strong> ${c.output}</p><div class="actions"><a class="button primary" href="${inquiry(c.program)}">우리 학교 교육 문의</a>${c.blog ? `<a class="button outline" ${linkAttrs(blog(c.blog))}>수업 현장 자세히 보기</a>` : ""}</div></div></article>`).join("")}</div>`}));
 write("privacy.html",layout({title:`개인정보 처리 안내｜${site.brand}`,description:"교육 문의 폼의 개인정보 수집 예정 항목을 안내합니다.",path:"privacy.html",privateDraft:true,body:`<section class="section detail-heading"><div class="shell"><h1>개인정보 처리 안내</h1><p>온라인 문의 접수 전 검토 중인 안내입니다.</p></div></section><section class="section"><div class="shell policy"><h2>예정된 수집 목적과 항목</h2><p>교육 상담, 출강 일정 협의와 견적 안내를 위해 담당자명, 연락처, 교육 정보와 동의 기록을 처리할 예정입니다. 이메일, 지역, 예상 인원, 희망 일정, 예산과 상세 문의 내용은 선택 항목입니다.</p><p>실제 개인정보 처리 주체, 보유·파기 기간 및 권리 행사 방법을 확정한 뒤 온라인 접수를 시작합니다. 현재 교육 상담은 <a class="text-link" href="tel:01096460519">${site.phone}</a>로 문의해 주세요.</p></div></section>`}));
 write("sitemap.xml",`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["","cases.html",...steps.map(step => step.path),...programs.map(p=>`program-${p.id}.html`)].map(path=>`<url><loc>${new URL(path,site.url).href}</loc></url>`).join("")}</urlset>\n`);
 write("robots.txt",`User-agent: *\nAllow: /\nSitemap: ${site.url}sitemap.xml\n`);
