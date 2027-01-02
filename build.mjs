@@ -69,14 +69,14 @@ const courseDeck = `<section id="curriculum" class="section deck" aria-label="�
 <h2>프로그램별 교육과정</h2>
 <div class="deck-controls" hidden>
 <div class="picks">${courses.map((c,i)=>`<button data-index="${i}">${c.label}</button>`).join("")}</div>
-<div class="arrows"><button class="prev" aria-label="이전 교육과정">←</button><output></output><button class="next" aria-label="다음 교육과정">→</button></div></div>
+<div class="arrows"><button type="button" class="autoplay" aria-label="교육과정 자동 재생 일시정지">Ⅱ</button><button class="prev" aria-label="이전 교육과정">←</button><output></output><button class="next" aria-label="다음 교육과정">→</button></div></div>
 <div aria-live="polite">${courses.map(({label,id,title,photo:[image,w,h,alt],items})=>`
 <article class="slide">
 <div class="visual">${photo({image,alt,size:[w,h]})}${label==="메이커"?photo({image:"curriculum-maker-1.webp",alt:"교구 배선을 연결하는 학생",size:[563,1000]}):""}</div>
 <div><p class="eyebrow">${label}</p><h3>${title}</h3>
 <dl>${items.map(([key,value])=>`<div><dt>${key}</dt><dd>${value}</dd></div>`).join("")}</dl>
 <a class="text-link" href="${inquiry(id)}">${label} 교육 문의 →</a></div>
-</article>`).join("")}</div></div></section><script src="courses.js" defer></script>`;
+</article>`).join("")}</div></div></section><script src="courses.js?v=2" defer></script>`;
 
 const steps = [
   {
